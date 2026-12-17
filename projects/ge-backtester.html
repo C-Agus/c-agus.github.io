@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Grand Exchange Strategy Backtester · Agustin Camus</title>
-  <meta name="description" content="Senior capstone (in progress): a browser-based tool that replays trading strategies against historical Old School RuneScape Grand Exchange price data.">
+  <meta name="description" content="Senior capstone: RuneReport, a live web app that replays trading strategies against historical Old School RuneScape Grand Exchange price data.">
   <meta property="og:title" content="Grand Exchange Strategy Backtester · Agustin Camus">
   <meta property="og:description" content="Senior capstone: replaying trading strategies against historical market data.">
   <meta property="og:url" content="https://c-agus.github.io/projects/ge-backtester.html">
@@ -41,16 +41,18 @@
 
     <section class="project-hero">
       <div class="container">
-        <p class="section-label">Senior capstone · Aug 2026 – present</p>
-        <h1>Grand Exchange Strategy Backtester <span class="badge">In progress</span></h1>
-        <p class="lede">A web-based backtesting tool, built with a five-person team for FSU's Software Engineering Capstone, that replays user-defined trading strategies against historical price data from Old School RuneScape's Grand Exchange, a player-driven marketplace with real supply and demand.</p>
+        <p class="section-label">Senior capstone · Aug 2026 – Dec 2026</p>
+        <h1>Grand Exchange Strategy Backtester</h1>
+        <p class="lede">RuneReport is a web-based backtesting tool, built with a five-person team for FSU's Software Engineering Capstone, that replays user-defined trading strategies against historical price data from Old School RuneScape's Grand Exchange, a player-driven marketplace with real supply and demand.</p>
         <ul class="meta">
           <li><strong>Stack:</strong> JavaScript, HTML/CSS</li>
           <li><strong>Data:</strong> OSRS Wiki Real-time Prices API</li>
           <li><strong>Team:</strong> 5 developers</li>
+          <li><strong>My part:</strong> the backtest engine</li>
         </ul>
         <div class="actions">
-          <a class="btn btn-primary" href="https://github.com/7Limes/CEN4090L-Project">
+          <a class="btn btn-primary" href="https://7limes.dev/CEN4090L-Project/">Open the live app</a>
+          <a class="btn" href="https://github.com/7Limes/CEN4090L-Project">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>
             Team repository on GitHub
           </a>
@@ -72,22 +74,69 @@
 
     <section>
       <div class="container">
-        <p class="section-label">Design</p>
-        <h2>Scope and architecture</h2>
-        <ul>
-          <li><strong>Static, backend-free front end.</strong> The app runs entirely in the browser with HTML, CSS, and JavaScript, which keeps hosting simple and removes a whole class of server problems.</li>
-          <li><strong>Guest access.</strong> No accounts or stored personal data, so there's nothing sensitive to protect.</li>
-          <li><strong>Live data source.</strong> Price history comes straight from the OSRS Wiki Real-time Prices API.</li>
-        </ul>
-        <p>Our proposal was accepted in September 2026, and the team is building it in milestones through the fall semester.</p>
+        <p class="section-label">In action</p>
+        <h2>A finished report</h2>
+        <figure style="margin:0">
+          <div class="shot">
+            <img src="../assets/img/runereport.png" alt="A RuneReport backtest of the Abyssal whip over six months, showing net profit, return, buy-and-hold return, win rate, tax paid, and a price chart with each simulated buy and sell marked" width="661" height="655">
+          </div>
+          <figcaption class="shot-caption">Six months of "buy after a 3% daily drop, sell after a 3% daily rise" on one item. It lost to simply buying and holding, which is exactly what a backtest is for: finding that out before spending anything.</figcaption>
+        </figure>
       </div>
     </section>
 
     <section>
       <div class="container">
-        <p class="section-label">Status</p>
-        <h2>What's next</h2>
-        <p>This page will grow as the project does. Screenshots, a live demo link, and more detail on the strategy engine are coming as features land.</p>
+        <p class="section-label">My part</p>
+        <h2>Building the backtest engine</h2>
+        <p>I wrote the five JavaScript modules that turn a user's settings into a finished result: validate the settings, download the price history, evaluate the buy and sell conditions, simulate the trades, and summarize the outcome.</p>
+
+        <div class="decision">
+          <h3><span class="num">1</span>Contract first, engine second</h3>
+          <p>Before writing the engine, I defined the exact shape of its input and output and shipped a stub that returned sample data in that shape. Teammates could connect the settings and report pages right away, and the real engine later replaced the stub without changing the function they called.</p>
+        </div>
+
+        <div class="decision">
+          <h3><span class="num">2</span>Simulating the market's real limits</h3>
+          <p>A backtest that ignores constraints is fiction. Each simulated purchase is capped by the cash available, the game's four-hour buy limit, and the number of items that actually traded in that step. Every sale pays the market's 2% tax.</p>
+        </div>
+
+        <div class="decision">
+          <h3><span class="num">3</span>Handling gaps in the data</h3>
+          <p>The price API leaves out periods when nothing traded. The engine fills those gaps with explicit empty steps so the timeline stays evenly spaced, and a condition that needs a missing price is treated as false instead of guessed.</p>
+        </div>
+
+        <div class="decision">
+          <h3><span class="num">4</span>An honest baseline</h3>
+          <p>Profit means little on its own, so every result is compared with buying once and holding over the same period, under the same budget, limits, and tax.</p>
+        </div>
+
+        <p>I also built the buy and sell condition builder, sorting on the browse page, pagination for saved reports, and the shared navigation bar.</p>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <p class="section-label">Design</p>
+        <h2>Scope and architecture</h2>
+        <ul>
+          <li><strong>Static, backend-free front end.</strong> The app runs entirely in the browser with HTML, CSS, and JavaScript, which keeps hosting simple and removes a whole class of server problems.</li>
+          <li><strong>Guest access.</strong> No accounts or personal data. Saved reports stay in the user's own browser.</li>
+          <li><strong>Live data source.</strong> Price history comes straight from the OSRS Wiki Real-time Prices API.</li>
+        </ul>
+        <p>Our proposal was accepted in September 2026, and the team delivered the app that December, tracking the work through GitHub issues and pull requests.</p>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <p class="section-label">Trade-offs &amp; next steps</p>
+        <h2>What I'd improve</h2>
+        <ul>
+          <li><strong>Stricter fills.</strong> A trade is filled at the average price of the same step that triggered it. Filling at the next step would better match what a trader could have known at the time.</li>
+          <li><strong>One position at a time.</strong> The engine buys, then sells everything before buying again. Scaling in and out would allow more realistic strategies.</li>
+          <li><strong>An automated test suite.</strong> The modules load in Node without a browser so they can be unit tested, and adding a suite that runs on every push is the natural next step.</li>
+        </ul>
         <div class="next-prev" style="margin-top:32px">
           <a class="btn" href="anilist-bot.html">← AniList Discord Bot</a>
           <a class="btn" href="data-structures.html">Next: Data Structures in C++ →</a>
